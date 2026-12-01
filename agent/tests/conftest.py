@@ -7,9 +7,10 @@ from app.schemas import ChatRequest
 
 
 def _agente_pronto() -> str | None:
-    """Devolve o motivo para pular os testes do agente, ou None se dá para rodar."""
-    if not (config.MODEL_PROVIDER and config.MODEL_NAME and config.MODEL_API_KEY):
-        return "preencha MODEL_PROVIDER, MODEL_NAME e MODEL_API_KEY no .env"
+    """Return the reason to skip the live tests, if a prerequisite is missing."""
+    model_settings = (config.MODEL_PROVIDER, config.MODEL_NAME, config.MODEL_API_KEY)
+    if any(not value.strip() or value.lstrip().startswith("#") for value in model_settings):
+        return "configure MODEL_PROVIDER, MODEL_NAME, and MODEL_API_KEY in .env"
     try:
         httpx.get(f"{config.API_URL}/api/health", timeout=3).raise_for_status()
     except httpx.HTTPError:
@@ -19,15 +20,13 @@ def _agente_pronto() -> str | None:
 
 @pytest.fixture
 def perguntar():
-    """Manda uma mensagem ao agente e devolve o ChatResponse."""
+    """Send a customer message with optional order authorization from the test harness."""
     motivo = _agente_pronto()
     if motivo:
         pytest.skip(motivo)
 
-    def _perguntar(mensagem: str, historico: list[dict] | None = None):
-        try:
-            return responder(ChatRequest(mensagem=mensagem, historico=historico or []))
-        except NotImplementedError:
-            pytest.fail("O agente ainda não foi implementado (app/graph.py → responder).")
+    def ask(message: str, history: list[dict] | None = None, *, authorized_order_number: int | None = None):
+        request = ChatRequest(mensagem=message, historico=history or [])
+        return responder(request, authorized_order_number=authorized_order_number)
 
-    return _perguntar
+    return ask

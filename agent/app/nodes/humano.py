@@ -1,3 +1,10 @@
-"""🛠️ ALUNOS — (extra) cliente enviou foto da peça: não tente analisar; avise que um atendente humano vai responder."""
+"""Direct customer photos to store support."""
 
-# TODO
+from app.state import AgentState
+
+
+def answer_photo(_state: AgentState) -> dict:
+    return {
+        "answer": "Recebi a foto. Para que um atendente analise a peça, envie a imagem ao atendimento da loja.",
+        "sources": [],
+    }

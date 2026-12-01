@@ -1,36 +1,49 @@
-"""🛠️ ALUNOS — o grafo do agente (LangGraph).
+"""Connect the support routes and preserve the web chat response contract."""
 
-O servidor (app/server.py) chama `responder(req)` a cada mensagem do chat.
-Seu trabalho: montar um grafo que recebe a mensagem, decide a rota e devolve um ChatResponse.
+from functools import lru_cache
+from operator import itemgetter
 
-Rotas que o roteador deve escolher (os nomes são o contrato com o front e com os testes):
-    "faq"             → dúvida de trocas, reclamações ou horários  → RAG na FAQ, citando a fonte
-    "pedido_estoque"  → pergunta de estoque ou status de pedido    → tools que chamam a API
-    "fora_de_escopo"  → qualquer outra coisa                       → recusa curta e educada
-    "humano"          → (extra) cliente mandou foto da peça        → encaminha a um atendente
-    "boleto"          → (extra) cliente mandou o PDF do boleto     → marca o pedido como pago
+from langgraph.graph import END, START, StateGraph
 
-Roteiro sugerido:
-    1. Defina o estado em app/state.py.
-    2. Escreva o system prompt em app/prompts/system.md.
-    3. Implemente o nó roteador (app/nodes/router.py).
-    4. Implemente um nó por rota (app/nodes/*.py).
-    5. Monte o grafo aqui: StateGraph(Estado), add_node, add_conditional_edges a partir do roteador, compile().
-    6. Em responder(): converta o ChatRequest em estado inicial, rode o grafo e converta o estado final em ChatResponse.
-
-Dicas:
-    from langgraph.graph import StateGraph, START, END
-    from app.llm import modelo          # modelo já configurado pelo .env
-    from app.schemas import ChatResponse
-"""
+from app.nodes.boleto import answer_boleto
+from app.nodes.faq_rag import answer_faq
+from app.nodes.fora_de_escopo import refuse_request
+from app.nodes.humano import answer_photo
+from app.nodes.pedido_estoque import OrderAccess, answer_order_stock
+from app.nodes.router import route_message
 from app.schemas import ChatRequest, ChatResponse
+from app.state import AgentState, create_state
 
 
+@lru_cache(maxsize=1)
 def construir_grafo():
-    # TODO: montar e compilar o StateGraph
-    raise NotImplementedError
+    graph = StateGraph(AgentState, context_schema=OrderAccess)
+    handlers = {
+        "faq": answer_faq,
+        "pedido_estoque": answer_order_stock,
+        "fora_de_escopo": refuse_request,
+        "humano": answer_photo,
+        "boleto": answer_boleto,
+    }
+    graph.add_node("router", route_message)
+    for route, handler in handlers.items():
+        graph.add_node(route, handler)
+        graph.add_edge(route, END)
+    graph.add_edge(START, "router")
+    graph.add_conditional_edges(
+        "router",
+        itemgetter("route"),
+        {route: route for route in handlers},
+    )
+    return graph.compile()
 
 
-def responder(req: ChatRequest) -> ChatResponse:
-    # TODO: rodar o grafo e devolver ChatResponse(resposta=..., fontes=[...], rota=...)
-    raise NotImplementedError
+def responder(
+    req: ChatRequest, *, authorized_order_number: int | None = None, verified_boleto_code: str | None = None
+) -> ChatResponse:
+    """Accept order and payment verification from a trusted application caller."""
+    access = (
+        OrderAccess(authorized_order_number, verified_boleto_code) if authorized_order_number is not None else None
+    )
+    result = construir_grafo().invoke(create_state(req), context=access)
+    return ChatResponse(resposta=result["answer"], fontes=result["sources"], rota=result["route"])

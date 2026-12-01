@@ -30,15 +30,15 @@ def test_estoque_esgotado_com_historico(perguntar):
     assert "esgot" in r.resposta.lower()
 
 
-def test_status_pedido(perguntar):
-    r = perguntar("Qual o status do pedido 123?")
+def test_verified_order_status(perguntar):
+    r = perguntar("Qual o status do pedido 123?", authorized_order_number=123)
     assert r.rota == "pedido_estoque"
     texto = r.resposta.lower()
     assert "pago" in texto and "não" in texto and "entreg" in texto
 
 
-def test_pedido_pendente(perguntar):
-    r = perguntar("O pedido 125 já foi pago?")
+def test_verified_order_payment_is_pending(perguntar):
+    r = perguntar("O pedido 125 já foi pago?", authorized_order_number=125)
     assert r.rota == "pedido_estoque"
     assert "pendente" in r.resposta.lower() or "aberto" in r.resposta.lower()
 

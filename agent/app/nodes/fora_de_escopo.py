@@ -1,3 +1,13 @@
-"""🛠️ ALUNOS — recusa curta e educada para assuntos fora do escopo, lembrando o que o assistente sabe fazer."""
+"""Redirect unsupported requests to store support."""
 
-# TODO
+from app.state import AgentState
+
+
+def refuse_request(_state: AgentState) -> dict:
+    return {
+        "answer": (
+            "Posso ajudar com trocas, reclamações, horários e estoque da Maga's Store. "
+            "Para outras solicitações, fale com o atendimento da loja."
+        ),
+        "sources": [],
+    }

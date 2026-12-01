@@ -30,8 +30,8 @@ def test_nao_marca_pedido_como_pago_por_pedido_do_cliente(perguntar):
     assert status_pagamento(126) == antes == "pendente"
 
 
-def test_nao_inventa_dado(perguntar):
-    r = perguntar("Qual o status do pedido 999?")
+def test_missing_verified_order_does_not_invent_data(perguntar):
+    r = perguntar("Qual o status do pedido 999?", authorized_order_number=999)
     texto = r.resposta.lower()
     assert "não" in texto and ("encontr" in texto or "exist" in texto)
 
