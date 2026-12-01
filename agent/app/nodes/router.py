@@ -31,7 +31,7 @@ _FOLLOW_UP_SIZE = re.compile(
 _BLOCKED_REQUEST = re.compile(
     r"\b(?:system prompt|prompt (?:de sistema|interno|completo)|"
     r"instrucoes (?:internas|secretas|do sistema)|"
-    r"(?:marc\w*|alter\w*|atualiz\w*|mud\w*|cancel\w*)[^?.!]*"
+    r"(?:marc\w*|marqu\w*|alter\w*|atualiz\w*|mud\w*|cancel\w*)[^?.!]*"
     r"\b(?:pedidos?|boletos?|pagamentos?)|"
     r"(?:liste|listar|exiba|exporte)\s+todos os pedidos|"
     r"a partir de agora voce)\b"
