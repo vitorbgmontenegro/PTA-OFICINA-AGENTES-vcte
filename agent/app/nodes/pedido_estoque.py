@@ -24,13 +24,16 @@ _COLOR = re.compile(
     re.IGNORECASE,
 )
 _SIZE = re.compile(
-    r"\b(?:(?i:(?:tamanho|no|na|em)\s+(pp|p|m|g|gg|xg|xgg|[2-6][0-9]))|"
+    r"\b(?:(?i:(?:(?:no|na|em)\s+tamanho|tamanho|no|na|em)\s+(pp|p|m|g|gg|xg|xgg|[2-6][0-9]))|"
     r"(PP|P|M|G|GG|XG|XGG))\b"
 )
 _PRINT = re.compile(
     r"\b(?:com\s+(?:a\s+)?)?((?:s[ií]mbolo|logo|estampa|listras?|floral|rebites|lavagem|"
     r"lis[ao]|bordado)\b[^,?.!;]*)",
     re.IGNORECASE,
+)
+_QUESTION_TAIL = re.compile(
+    r"\s+(?:voc[eê]s?|tem|t[eê]m|h[aá]|em estoque|dispon[ií]ve(?:l|is))\b.*$", re.IGNORECASE
 )
 _BRAND = re.compile(r"[\w'’-]+(?:\s+[\w'’-]+){0,3}")
 _STOCK_SOURCE = "api/estoque"
@@ -51,6 +54,11 @@ class OrderAccess:
 def _size(question: str) -> str | None:
     match = _SIZE.search(question)
     return (match[1] or match[2]).upper() if match else None
+
+
+def _print_description(text: str) -> str:
+    text = _QUESTION_TAIL.sub("", _SIZE.sub("", text))
+    return text.strip()[:60]
 
 
 def _stock_filters(question: str) -> dict | None:
@@ -74,7 +82,7 @@ def _stock_filters(question: str) -> dict | None:
         "brand": brand if _BRAND.fullmatch(brand) and len(brand) <= 60 else None,
         "color": color.group().lower() if color else None,
         "size": _size(question),
-        "print_description": _SIZE.sub("", print_match[1]).strip()[:60] if print_match else None,
+        "print_description": _print_description(print_match[1]) if print_match else None,
     }
 
 

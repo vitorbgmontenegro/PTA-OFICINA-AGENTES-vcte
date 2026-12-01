@@ -109,3 +109,27 @@ def test_stock_errors_do_not_expose_arbitrary_api_text(monkeypatch, payload, exp
 
     assert expected in result["answer"]
     assert "desconto" not in result["answer"]
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Tem a camisa azul da Diesel no tamanho G com símbolo preto?",
+        "Tem a camisa azul da Diesel no G com símbolo preto?",
+        "Tem a camisa azul da Diesel tamanho G com símbolo preto?",
+    ],
+)
+def test_size_phrasing_does_not_leak_into_the_brand(question):
+    filters = pedido_estoque._stock_filters(question)
+
+    assert filters["brand"] == "Diesel"
+    assert filters["size"] == "G"
+
+
+def test_question_words_after_the_print_are_not_part_of_it():
+    filters = pedido_estoque._stock_filters(
+        "Quantas unidades da camisa azul da Diesel no tamanho M com símbolo preto vocês têm em estoque?"
+    )
+
+    assert filters["print_description"] == "símbolo preto"
+    assert filters["size"] == "M"
