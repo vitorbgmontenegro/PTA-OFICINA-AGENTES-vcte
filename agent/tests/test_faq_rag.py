@@ -126,3 +126,9 @@ def test_model_answer_without_a_real_faq_file_is_discarded(monkeypatch, found, s
     assert result["sources"] == []
     assert "atendimento da loja" in result["answer"]
 
+
+def test_sunday_question_keeps_the_sunday_rule():
+    response = responder(ChatRequest(mensagem="Vocês atendem aos domingos?"))
+
+    assert response.rota == "faq"
+    assert response.resposta == "Domingo, só o assistente virtual."

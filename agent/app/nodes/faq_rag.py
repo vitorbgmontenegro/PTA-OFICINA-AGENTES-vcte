@@ -85,6 +85,9 @@ def answer_faq(state: AgentState) -> dict:
         return ask_model_over_all_files(question, passages) or {"answer": _NO_ANSWER, "sources": []}
 
     answer = passage.answer.removeprefix("Consulte o status do pedido pelo chat. ")
-    if "sabado" in fold(passage.question) and answer.startswith("Sim, das "):
+    asked = fold(question)
+    if "sabado" in fold(passage.question) and "domingo" in asked and "sabado" not in asked:
+        answer = " ".join(s for s in re.split(r"(?<=[.!?])\s+", answer) if "domingo" in fold(s)) or answer
+    elif "sabado" in fold(passage.question) and answer.startswith("Sim, das "):
         answer = _saturday_hours(passage, passages)
     return {"answer": answer, "sources": [passage.source]}
