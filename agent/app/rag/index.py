@@ -10,14 +10,16 @@ _SECTION = re.compile(r"^##[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 _NON_PROSE = re.compile(r"<!--.*?-->|^ *\x60{3}.*?^ *\x60{3}[^\n]*", re.MULTILINE | re.DOTALL)
 _TERM = re.compile(r"[a-z]{2,}")
 _STOP_WORDS = frozenset({
-    "abra", "abrir", "aos", "ainda", "agora", "algum", "com", "como", "consigo", "da", "das", "de", "depois", "dia", "dias",
-    "do", "dos", "ela", "ele", "em", "era", "essa", "eu", "faco", "faz", "fazem", "fazer", "falar", "foi",
+    "aos", "ainda", "agora", "algum", "com", "como", "consigo", "da", "das", "de", "depois", "dia", "dias",
+    "do", "dos", "ela", "ele", "em", "era", "essa", "eu", "faz", "fazem", "fazer", "falar", "foi",
     "hora", "horas", "ja", "la", "loja", "me", "meu", "minha", "muito", "na", "nas", "no", "nos",
     "nossa", "onde", "ontem", "os", "para", "pelo", "pode", "podem", "por", "posso", "pra", "qual",
-    "quando", "que", "quero", "registrar", "se", "sem", "seu", "sua", "tem", "tenho", "ter", "uma", "uns", "voce",
+    "quando", "que", "quero", "se", "sem", "seu", "sua", "tem", "tenho", "ter", "uma", "uns", "voce",
     "voces",
 })
 _TERM_FORMS = {
+    "abra": "faco",
+    "abrir": "faco",
     "atendem": "atendimento",
     "atendente": "atendimento",
     "atendentes": "atendimento",
@@ -27,6 +29,7 @@ _TERM_FORMS = {
     "devolver": "devolucao",
     "devolvida": "devolucao",
     "funcionamento": "horario",
+    "registrar": "faco",
     "reclamacoes": "reclamacao",
     "reclamar": "reclamacao",
     "troca": "trocar",
