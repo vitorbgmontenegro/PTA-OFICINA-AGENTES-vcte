@@ -30,3 +30,12 @@ def perguntar():
         return responder(request, authorized_order_number=authorized_order_number)
 
     return ask
+
+
+@pytest.fixture(autouse=True)
+def _faq_sem_modelo_real(request, monkeypatch):
+    """Offline tests never call the real model when reading the FAQ files."""
+    if request.node.get_closest_marker("agente") is None:
+        from app.nodes import faq_rag
+
+        monkeypatch.setattr(faq_rag, "_model_configured", lambda: False)

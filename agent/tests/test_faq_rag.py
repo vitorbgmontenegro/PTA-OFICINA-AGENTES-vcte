@@ -72,3 +72,49 @@ def test_common_faq_paraphrases_return_the_store_policy(question, expected_text,
     assert response.fontes == [source]
     assert expected_text in response.resposta
     assert "Consulte o status do pedido pelo chat" not in response.resposta
+
+
+class _FakeReader:
+    def __init__(self, result):
+        self.result = result
+        self.messages = None
+
+    def with_structured_output(self, schema, **options):
+        return self
+
+    def invoke(self, messages):
+        self.messages = messages
+        return self.result
+
+
+def _use_fake_model(monkeypatch, found, answer, sources):
+    reader = _FakeReader(faq_rag._FaqAnswer(found=found, answer=answer, sources=sources))
+    monkeypatch.setattr(faq_rag, "_model_configured", lambda: True)
+    monkeypatch.setattr(faq_rag, "modelo", lambda: reader)
+    return reader
+
+
+def test_model_reads_every_faq_file_when_keywords_find_nothing(monkeypatch):
+    reader = _use_fake_model(
+        monkeypatch, True, "Pelo chat do site, com o número do pedido.", ["faq/reclamacoes.md"]
+    )
+
+    result = faq_rag.answer_faq(create_state(ChatRequest(mensagem="Onde deixo minha queixa?")))
+
+    assert result == {"answer": "Pelo chat do site, com o número do pedido.", "sources": ["faq/reclamacoes.md"]}
+    sent = reader.messages[-1][1]
+    for source in ("faq/horarios.md", "faq/reclamacoes.md", "faq/trocas.md"):
+        assert source in sent
+
+
+@pytest.mark.parametrize(
+    ("found", "sources"),
+    [(False, []), (True, ["faq/inventado.md"]), (True, [])],
+)
+def test_model_answer_without_a_real_faq_file_is_discarded(monkeypatch, found, sources):
+    _use_fake_model(monkeypatch, found, "O prazo é de 900 dias.", sources)
+
+    result = faq_rag.answer_faq(create_state(ChatRequest(mensagem="Onde deixo minha queixa?")))
+
+    assert result["sources"] == []
+    assert "atendimento da loja" in result["answer"]
