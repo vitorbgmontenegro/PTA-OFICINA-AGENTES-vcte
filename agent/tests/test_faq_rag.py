@@ -67,6 +67,9 @@ def test_faq_without_matching_evidence_offers_store_support():
         ("Quero abrir uma troca", "etiqueta de postagem", "faq/trocas.md"),
         ("Não fiquei satisfeito com o atendimento", "gerência", "faq/reclamacoes.md"),
         ("Estou insatisfeita com o atendimento da loja", "gerência", "faq/reclamacoes.md"),
+        ("Como faço para trocar uma peça?", "etiqueta de postagem", "faq/trocas.md"),
+        ("Qual o prazo para trocar uma peça com defeito?", "90 dias", "faq/trocas.md"),
+        ("Qual o prazo para devolver uma peça?", "7 dias", "faq/trocas.md"),
     ],
 )
 def test_common_faq_paraphrases_return_the_store_policy(question, expected_text, source):
@@ -122,3 +125,4 @@ def test_model_answer_without_a_real_faq_file_is_discarded(monkeypatch, found, s
 
     assert result["sources"] == []
     assert "atendimento da loja" in result["answer"]
+

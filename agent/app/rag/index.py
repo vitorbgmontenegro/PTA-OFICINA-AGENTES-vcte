@@ -1,5 +1,6 @@
 """Retrieve policy passages from the store's Markdown FAQ."""
 
+import math
 import re
 from dataclasses import dataclass
 
@@ -33,6 +34,7 @@ _TERM_FORMS = {
     "insatisfeito": "satisfeito",
     "satisfeita": "satisfeito",
     "registrar": "faco",
+    "reembolso": "devolucao",
     "reclamacoes": "reclamacao",
     "reclamar": "reclamacao",
     "troca": "trocar",
@@ -79,15 +81,19 @@ def _terms(text: str) -> set[str]:
 
 def search_faq(question: str, passages: list[Passage]) -> Passage | None:
     query = _terms(question)
+    indexed = [(passage, _terms(passage.question), _terms(passage.answer)) for passage in passages]
+    # A word found in few passages tells the topics apart better than one found in many.
+    weight = {
+        term: math.log((1 + len(indexed)) / (1 + sum(term in title | body for _, title, body in indexed))) + 1
+        for term in query
+    }
     best_passage = None
-    best_score = 0
-    for passage in passages:
-        title = _terms(passage.question)
-        body = _terms(passage.answer)
+    best_score = 0.0
+    for passage, title, body in indexed:
         matched = query & (title | body)
         if len(matched) * 2 <= len(query):
             continue
-        score = 2 * len(query & title) + len(query & body)
+        score = sum(2 * weight[term] for term in query & title) + sum(weight[term] for term in query & body)
         if score > best_score:
             best_passage, best_score = passage, score
     return best_passage
