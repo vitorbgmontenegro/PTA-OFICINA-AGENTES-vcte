@@ -60,6 +60,9 @@ def test_faq_without_matching_evidence_offers_store_support():
         ("Qual é o horário de funcionamento?", "9h às 18h", "faq/horarios.md"),
         ("Qual é a política de troca?", "30 dias corridos", "faq/trocas.md"),
         ("Meu pedido atrasou. O que eu faço?", "abra uma reclamação", "faq/reclamacoes.md"),
+        ("Como registrar uma reclamacao", "número de protocolo", "faq/reclamacoes.md"),
+        ("Quero abrir uma reclamação", "número de protocolo", "faq/reclamacoes.md"),
+        ("Como faço para reclamar?", "número de protocolo", "faq/reclamacoes.md"),
     ],
 )
 def test_common_faq_paraphrases_return_the_store_policy(question, expected_text, source):
