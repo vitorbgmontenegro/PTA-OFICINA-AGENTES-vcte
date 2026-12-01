@@ -6,6 +6,7 @@ from operator import itemgetter
 from langgraph.graph import END, START, StateGraph
 
 from app.nodes.boleto import answer_boleto
+from app.nodes.contexto import resolve_follow_up
 from app.nodes.faq_rag import answer_faq
 from app.nodes.fora_de_escopo import refuse_request
 from app.nodes.humano import answer_photo
@@ -25,11 +26,13 @@ def construir_grafo():
         "humano": answer_photo,
         "boleto": answer_boleto,
     }
+    graph.add_node("contexto", resolve_follow_up)
     graph.add_node("router", route_message)
     for route, handler in handlers.items():
         graph.add_node(route, handler)
         graph.add_edge(route, END)
-    graph.add_edge(START, "router")
+    graph.add_edge(START, "contexto")
+    graph.add_edge("contexto", "router")
     graph.add_conditional_edges(
         "router",
         itemgetter("route"),
