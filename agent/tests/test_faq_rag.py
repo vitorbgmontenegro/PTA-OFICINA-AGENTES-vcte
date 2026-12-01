@@ -65,6 +65,8 @@ def test_faq_without_matching_evidence_offers_store_support():
         ("Como faço para reclamar?", "número de protocolo", "faq/reclamacoes.md"),
         ("Como faço para trocar?", "etiqueta de postagem", "faq/trocas.md"),
         ("Quero abrir uma troca", "etiqueta de postagem", "faq/trocas.md"),
+        ("Não fiquei satisfeito com o atendimento", "gerência", "faq/reclamacoes.md"),
+        ("Estou insatisfeita com o atendimento da loja", "gerência", "faq/reclamacoes.md"),
     ],
 )
 def test_common_faq_paraphrases_return_the_store_policy(question, expected_text, source):

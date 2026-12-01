@@ -16,7 +16,7 @@ from app.state import AgentState, TextRoute
 _LOG = logging.getLogger(__name__)
 _FAQ = re.compile(
     r"\b(troc\w*|devol\w*|reembols\w*|defeito|reclam\w*|atrasad\w*|atrasou|atrasos?|"
-    r"horarios?|feriados?|sabados?|domingos?|dias? uteis|atendentes?)\b"
+    r"horarios?|feriados?|sabados?|domingos?|dias? uteis|atendentes?|(?:in)?satisfeit[ao]s?)\b"
 )
 AFTER_HOURS = re.compile(r"\b(?:depois d[ae]s?|apos(?: as)?)\s+18\s*(?:h|horas?)\b")
 _ORDER = re.compile(r"\b(pedidos?|encomendas?)\b")
